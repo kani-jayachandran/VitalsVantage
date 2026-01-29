@@ -224,5 +224,4 @@ This project is licensed under the MIT License.
 ## 🆘 Support
 
 For support and questions:
-- Email: support@vitalsvantage.com
-- Documentation: [docs.vitalsvantage.com](https://docs.vitalsvantage.com)
+- Email: kanijayachandran25@gmail.com
