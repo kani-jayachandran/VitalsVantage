@@ -1,37 +1,19 @@
 {
   "version": 2,
-  "name": "vitalsvantage",
-  "builds": [
+  "name": "vitalsvantage-frontend",
+  "buildCommand": "npm run vercel-build",
+  "outputDirectory": "frontend/dist",
+  "installCommand": "npm install",
+  "framework": null,
+  "rewrites": [
     {
-      "src": "backend/src/server.js",
-      "use": "@vercel/node"
-    },
-    {
-      "src": "frontend/package.json",
-      "use": "@vercel/static-build",
-      "config": {
-        "distDir": "dist"
-      }
-    }
-  ],
-  "routes": [
-    {
-      "src": "/api/(.*)",
-      "dest": "backend/src/server.js"
-    },
-    {
-      "src": "/(.*)",
-      "dest": "frontend/dist/$1"
+      "source": "/(.*)",
+      "destination": "/index.html"
     }
   ],
   "env": {
-    "NODE_ENV": "production",
-    "JWT_EXPIRES_IN": "7d",
-    "PRODUCTION_MODE": "true"
-  },
-  "build": {
-    "env": {
-      "VITE_API_URL": "https://your-vercel-app.vercel.app/api"
-    }
+    "VITE_API_URL": "https://your-backend-url.railway.app/api",
+    "VITE_APP_NAME": "VitalsVantage",
+    "VITE_APP_VERSION": "1.0.0"
   }
 }

@@ -10,12 +10,13 @@
     "frontend:install": "cd frontend && npm install",
     "install:all": "npm run backend:install && npm run frontend:install",
     "seed": "cd backend && npm run seed",
-    "build": "npm run frontend:build && npm run backend:build",
+    "build": "cd frontend && npm run build",
     "frontend:build": "cd frontend && npm run build",
     "backend:build": "cd backend && npm run build",
     "docker:up": "docker-compose up -d",
     "docker:down": "docker-compose down",
-    "docker:logs": "docker-compose logs -f"
+    "docker:logs": "docker-compose logs -f",
+    "vercel-build": "cd frontend && npm install && npm run build"
   },
   "devDependencies": {
     "concurrently": "^8.2.0"
