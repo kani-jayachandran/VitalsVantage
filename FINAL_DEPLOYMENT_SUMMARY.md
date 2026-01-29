@@ -88,22 +88,32 @@ git push origin main
 
 ## 🔧 Environment Variables Required
 
-### Backend
+### ⚠️ IMPORTANT: JWT_SECRET Setup
+The JWT_SECRET must be set manually on your deployment platform. 
+
+**Generate a secure secret:**
+```bash
+node generate-jwt-secret.js
+```
+
+### Backend Variables
 ```env
 NODE_ENV=production
 PORT=3001
-JWT_SECRET=your-super-secure-secret
+JWT_SECRET=your-generated-secure-secret  # Use generate-jwt-secret.js
 JWT_EXPIRES_IN=7d
 PRODUCTION_MODE=true
 CORS_ORIGIN=https://your-frontend-domain.com
 ```
 
-### Frontend
+### Frontend Variables
 ```env
 VITE_API_URL=https://your-backend-domain.com/api
 VITE_APP_NAME=VitalsVantage
 VITE_APP_VERSION=1.0.0
 ```
+
+**📖 Detailed setup guide:** `ENVIRONMENT_SETUP_GUIDE.md`
 
 ## 🧪 Testing Checklist
 

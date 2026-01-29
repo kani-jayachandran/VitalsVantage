@@ -135,13 +135,18 @@ vercel --prod
 
 ## ⚙️ Environment Variables Setup
 
+**IMPORTANT**: The JWT_SECRET must be set manually on each platform for security.
+
+### Quick Setup Guide
+See `ENVIRONMENT_SETUP_GUIDE.md` for detailed platform-specific instructions.
+
 ### Required Environment Variables
 
 #### Backend Variables
 ```env
 NODE_ENV=production
 PORT=3001
-JWT_SECRET=your-super-secure-jwt-secret-key
+JWT_SECRET=your-super-secure-jwt-secret-key  # Generate this securely!
 JWT_EXPIRES_IN=7d
 PRODUCTION_MODE=true
 CORS_ORIGIN=https://your-frontend-domain.com
@@ -152,6 +157,12 @@ CORS_ORIGIN=https://your-frontend-domain.com
 VITE_API_URL=https://your-backend-domain.com/api
 VITE_APP_NAME=VitalsVantage
 VITE_APP_VERSION=1.0.0
+```
+
+### Generate Secure JWT Secret
+```bash
+# Use Node.js to generate a secure random string
+node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"
 ```
 
 ### Platform-Specific Setup
