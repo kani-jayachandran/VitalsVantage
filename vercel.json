@@ -1,0 +1,38 @@
+{
+  "version": 2,
+  "name": "vitalsvantage",
+  "builds": [
+    {
+      "src": "backend/src/server.js",
+      "use": "@vercel/node"
+    },
+    {
+      "src": "frontend/package.json",
+      "use": "@vercel/static-build",
+      "config": {
+        "distDir": "dist"
+      }
+    }
+  ],
+  "routes": [
+    {
+      "src": "/api/(.*)",
+      "dest": "backend/src/server.js"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "frontend/dist/$1"
+    }
+  ],
+  "env": {
+    "NODE_ENV": "production",
+    "JWT_SECRET": "@jwt_secret",
+    "JWT_EXPIRES_IN": "7d",
+    "PRODUCTION_MODE": "true"
+  },
+  "build": {
+    "env": {
+      "VITE_API_URL": "https://your-vercel-app.vercel.app/api"
+    }
+  }
+}

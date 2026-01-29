@@ -1,27 +1,16 @@
+# ===================================
+# VitalsVantage Project .gitignore
+# ===================================
+
+# ===== NODE.JS =====
 # Dependencies
 node_modules/
 */node_modules/
-
-# Environment variables
-.env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
-
-# Build outputs
-dist/
-build/
-*/dist/
-*/build/
-
-# Logs
-logs
-*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 lerna-debug.log*
+.pnpm-debug.log*
 
 # Runtime data
 pids
@@ -32,8 +21,6 @@ pids
 # Coverage directory used by tools like istanbul
 coverage/
 *.lcov
-
-# nyc test coverage
 .nyc_output
 
 # Dependency directories
@@ -44,6 +31,9 @@ jspm_packages/
 
 # Optional eslint cache
 .eslintcache
+
+# Optional stylelint cache
+.stylelintcache
 
 # Microbundle cache
 .rpt2_cache/
@@ -60,51 +50,288 @@ jspm_packages/
 # Yarn Integrity file
 .yarn-integrity
 
-# parcel-bundler cache (https://parceljs.org/)
-.cache
-.parcel-cache
+# ===== ENVIRONMENT VARIABLES =====
+# Environment files (IMPORTANT: Never commit these!)
+.env
+.env.local
+.env.development
+.env.development.local
+.env.test
+.env.test.local
+.env.production
+.env.production.local
+backend/.env
+frontend/.env
+backend/.env.production
+frontend/.env.production
 
-# Next.js build output
-.next
+# ===== BUILD OUTPUTS =====
+# Frontend build outputs
+frontend/dist/
+frontend/build/
+frontend/.vite/
+frontend/.next/
+frontend/.nuxt/
+frontend/out/
 
-# Nuxt.js build / generate output
-.nuxt
+# Backend build outputs
+backend/dist/
+backend/build/
 
-# Gatsby files
+# General build directories
+dist/
+build/
+*/dist/
+*/build/
+
+# ===== CACHE & TEMPORARY FILES =====
+# Parcel cache
 .cache/
-public
+.parcel-cache/
 
-# Storybook build outputs
-.out
-.storybook-out
+# Vite cache
+.vite/
 
 # Temporary folders
 tmp/
 temp/
+.tmp/
+.temp/
 
-# Editor directories and files
+# ===== LOGS =====
+# Log files
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+.pnpm-debug.log*
+
+# Runtime logs
+combined.log
+error.log
+access.log
+
+# ===== DATABASE =====
+# Database files
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+data/
+database/
+
+# ===== UPLOADS & USER CONTENT =====
+# File uploads (keep structure but ignore actual files)
+backend/uploads/*
+!backend/uploads/.gitkeep
+uploads/*
+!uploads/.gitkeep
+
+# User generated content
+public/uploads/
+static/uploads/
+
+# ===== EDITOR & IDE =====
+# Visual Studio Code
 .vscode/
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.code-workspace
+
+# IntelliJ IDEA
 .idea/
+*.iml
+*.ipr
+*.iws
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# Vim
 *.swp
 *.swo
 *~
+.netrwhist
 
-# OS generated files
+# Emacs
+*~
+\#*\#
+/.emacs.desktop
+/.emacs.desktop.lock
+*.elc
+auto-save-list
+tramp
+.\#*
+
+# ===== OPERATING SYSTEM =====
+# macOS
 .DS_Store
 .DS_Store?
 ._*
 .Spotlight-V100
 .Trashes
-ehthumbs.db
+.AppleDouble
+.LSOverride
+
+# Windows
 Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+*.stackdump
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+*.lnk
 
-# Uploads directory (keep structure but ignore files)
-backend/uploads/*
-!backend/uploads/.gitkeep
+# Linux
+*~
+.fuse_hidden*
+.directory
+.Trash-*
+.nfs*
 
-# Database
-*.sqlite
-*.db
+# ===== DOCKER =====
+# Docker files (optional - uncomment if you don't want to track these)
+# Dockerfile
+# docker-compose.yml
+# docker-compose.override.yml
+# .dockerignore
 
-# Docker
-.dockerignore
+# ===== TESTING =====
+# Test coverage
+coverage/
+.coverage
+htmlcov/
+.tox/
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+.hypothesis/
+.pytest_cache/
+
+# ===== SECURITY & KEYS =====
+# SSL certificates
+*.pem
+*.key
+*.crt
+*.csr
+*.p12
+*.pfx
+
+# SSH keys
+id_rsa
+id_rsa.pub
+id_ed25519
+id_ed25519.pub
+
+# API keys and secrets (be extra careful!)
+secrets/
+.secrets/
+config/secrets.js
+config/keys.js
+
+# ===== PACKAGE MANAGERS =====
+# Yarn
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/sdks
+!.yarn/versions
+.pnp.*
+
+# pnpm
+.pnpm-store/
+
+# ===== MISC =====
+# Backup files
+*.bak
+*.backup
+*.old
+*.orig
+
+# Archive files
+*.zip
+*.tar
+*.tar.gz
+*.rar
+*.7z
+
+# Lock files (optional - some prefer to commit these)
+# package-lock.json
+# yarn.lock
+# pnpm-lock.yaml
+
+# Storybook build outputs
+.out
+.storybook-out
+storybook-static/
+
+# ESLint cache
+.eslintcache
+
+# Prettier cache
+.prettiercache
+
+# Stylelint cache
+.stylelintcache
+
+# ===== PROJECT SPECIFIC =====
+# VitalsVantage specific ignores
+
+# Analysis reports (if generated locally)
+reports/
+analysis-reports/
+
+# Local development files
+dev-notes.md
+TODO.md
+NOTES.md
+
+# Local configuration overrides
+config.local.js
+settings.local.json
+
+# Generated documentation
+docs/generated/
+
+# Benchmark results
+benchmark-results/
+
+# ===== DEPLOYMENT =====
+# Deployment artifacts
+deploy/
+deployment/
+.deploy/
+
+# PM2 ecosystem file with sensitive data
+ecosystem.config.js
+
+# Serverless directories
+.serverless/
+
+# FuseBox cache
+.fusebox/
+
+# DynamoDB Local files
+.dynamodb/
+
+# TernJS port file
+.tern-port
+
+# Stores VSCode versions used for testing VSCode extensions
+.vscode-test
+
+# ===== END OF .gitignore =====
