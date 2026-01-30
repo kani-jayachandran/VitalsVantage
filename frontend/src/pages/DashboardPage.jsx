@@ -33,7 +33,6 @@ import {
   recentActivities,
   systemAlerts,
   getRiskColor,
-  getStatusColor,
   getPriorityColor
 } from '../services/fakeData'
 
@@ -50,9 +49,9 @@ ChartJS.register(
 
 const DashboardPage = () => {
   const [patients, setPatients] = useState([])
-  const [stats, setStats] = useState(dashboardStats)
-  const [activities, setActivities] = useState(recentActivities)
-  const [alerts, setAlerts] = useState(systemAlerts.filter(alert => !alert.acknowledged))
+  const stats = dashboardStats
+  const activities = recentActivities
+  const alerts = systemAlerts.filter(alert => !alert.acknowledged)
 
   useEffect(() => {
     // Load sample patients
@@ -208,7 +207,7 @@ const DashboardPage = () => {
         </div>
       )}
 
-      {/* Recent Activities */}
+      {/* Recent Activities and Quick Actions */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
         <div className="bg-white rounded-xl shadow-sm border border-gray-200">
           <div className="p-6 border-b border-gray-200">
@@ -229,43 +228,87 @@ const DashboardPage = () => {
           </div>
         </div>
 
+        {/* Additional Dashboard Info */}
+        <div className="bg-white rounded-xl shadow-sm border border-gray-200">
+          <div className="p-6 border-b border-gray-200">
+            <h2 className="text-xl font-semibold text-gray-900">System Status</h2>
+          </div>
+          <div className="p-6">
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-gray-600">AI Engine Status</span>
+                <div className="flex items-center">
+                  <div className="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
+                  <span className="text-sm font-medium text-green-600">Online</span>
+                </div>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-gray-600">Database Connection</span>
+                <div className="flex items-center">
+                  <div className="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
+                  <span className="text-sm font-medium text-green-600">Connected</span>
+                </div>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-gray-600">API Response Time</span>
+                <span className="text-sm font-medium text-gray-900">{stats.avgResponseTime}</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-gray-600">System Uptime</span>
+                <span className="text-sm font-medium text-gray-900">{stats.systemUptime}</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-gray-600">Active Sessions</span>
+                <span className="text-sm font-medium text-gray-900">24</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* Quick Actions */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
         <Link
           to="/upload"
-          className="bg-medical-600 hover:bg-medical-700 text-white p-6 rounded-xl transition-colors"
+          className="bg-medical-600 hover:bg-medical-700 text-white p-6 rounded-xl transition-colors group"
         >
           <div className="flex items-center">
-            <FileText className="h-8 w-8 mr-4" />
+            <div className="p-3 bg-white bg-opacity-20 rounded-lg mr-4 group-hover:bg-opacity-30 transition-all">
+              <FileText className="h-6 w-6" />
+            </div>
             <div>
               <h3 className="text-lg font-semibold">Upload Patient Data</h3>
-              <p className="text-medical-100">Add new patient for AI analysis</p>
+              <p className="text-medical-100 text-sm">Add new patient for AI analysis</p>
             </div>
           </div>
         </Link>
 
         <Link
           to="/architecture"
-          className="bg-teal-600 hover:bg-teal-700 text-white p-6 rounded-xl transition-colors"
+          className="bg-teal-600 hover:bg-teal-700 text-white p-6 rounded-xl transition-colors group"
         >
           <div className="flex items-center">
-            <Activity className="h-8 w-8 mr-4" />
+            <div className="p-3 bg-white bg-opacity-20 rounded-lg mr-4 group-hover:bg-opacity-30 transition-all">
+              <Activity className="h-6 w-6" />
+            </div>
             <div>
               <h3 className="text-lg font-semibold">System Architecture</h3>
-              <p className="text-teal-100">View AI system overview</p>
+              <p className="text-teal-100 text-sm">View AI system overview</p>
             </div>
           </div>
         </Link>
 
         <Link
           to="/admin"
-          className="bg-purple-600 hover:bg-purple-700 text-white p-6 rounded-xl transition-colors"
+          className="bg-purple-600 hover:bg-purple-700 text-white p-6 rounded-xl transition-colors group sm:col-span-2 lg:col-span-1"
         >
           <div className="flex items-center">
-            <TrendingUp className="h-8 w-8 mr-4" />
+            <div className="p-3 bg-white bg-opacity-20 rounded-lg mr-4 group-hover:bg-opacity-30 transition-all">
+              <TrendingUp className="h-6 w-6" />
+            </div>
             <div>
               <h3 className="text-lg font-semibold">Analytics</h3>
-              <p className="text-purple-100">View system metrics</p>
+              <p className="text-purple-100 text-sm">View system metrics</p>
             </div>
           </div>
         </Link>
@@ -361,38 +404,7 @@ const DashboardPage = () => {
         </div>
       </div>
     </div>
+  )
+}
 
-        {/* System Performance */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 mt-8">
-          <div className="p-6 border-b border-gray-200">
-            <h2 className="text-xl font-semibold text-gray-900">System Performance</h2>
-          </div>
-          <div className="p-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              <div className="text-center">
-                <div className="text-2xl font-bold text-blue-600">{stats.avgResponseTime}</div>
-                <div className="text-sm text-gray-600">Avg Response Time</div>
-              </div>
-              <div className="text-center">
-                <div className="text-2xl font-bold text-green-600">{stats.systemUptime}</div>
-                <div className="text-sm text-gray-600">System Uptime</div>
-              </div>
-              <div className="text-center">
-                <div className="text-2xl font-bold text-purple-600">{stats.aiAccuracy}</div>
-                <div className="text-sm text-gray-600">AI Accuracy</div>
-              </div>
-              <div className="text-center">
-                <div className="flex items-center justify-center">
-                  <div className="w-3 h-3 bg-green-500 rounded-full mr-2"></div>
-                  <span className="text-lg font-medium text-green-600">Online</span>
-                </div>
-                <div className="text-sm text-gray-600">Server Status</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    )
-  }
-
-  export default DashboardPage
+export default DashboardPage

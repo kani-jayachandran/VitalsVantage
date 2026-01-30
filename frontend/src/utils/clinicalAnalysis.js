@@ -248,9 +248,249 @@ export const generateMedicalSummary = (patientData, riskAssessment) => {
   }
 
   // File analysis
-  if (files.length > 0) {
-    const imageFiles = files.filter(f => f.type.startsWith('image/')).length;
+  if (files && files.length > 0) {
+    const imageFiles = files.filter(f => f.type && f.type.startsWith('image/')).length;
     const pdfFiles = files.filter(f => f.type === 'application/pdf').length;
     
     if (imageFiles > 0) {
-      summary += `${image
+      summary += `${imageFiles} medical image${imageFiles > 1 ? 's' : ''} uploaded for analysis. `;
+    }
+    if (pdfFiles > 0) {
+      summary += `${pdfFiles} document${pdfFiles > 1 ? 's' : ''} provided for review. `;
+    }
+  }
+
+  // Risk assessment
+  summary += `Overall clinical risk is assessed as ${riskLevel.toUpperCase()}`;
+  
+  if (alerts.length > 0) {
+    const criticalAlerts = alerts.filter(a => a.type === 'critical').length;
+    const warningAlerts = alerts.filter(a => a.type === 'warning').length;
+    
+    if (criticalAlerts > 0) {
+      summary += ` with ${criticalAlerts} critical alert${criticalAlerts > 1 ? 's' : ''}`;
+    }
+    if (warningAlerts > 0) {
+      summary += ` and ${warningAlerts} warning${warningAlerts > 1 ? 's' : ''}`;
+    }
+    summary += ' requiring immediate attention.';
+  } else {
+    summary += ' with no immediate concerns identified.';
+  }
+
+  return summary;
+};
+
+// Generate treatment recommendations based on risk assessment
+export const generateRecommendations = (riskAssessment, patientData) => {
+  const { riskLevel, alerts, symptoms } = riskAssessment;
+  const recommendations = [];
+
+  // Critical recommendations
+  if (riskLevel === 'critical') {
+    recommendations.push({
+      priority: 'immediate',
+      category: 'Emergency Care',
+      action: 'Immediate medical evaluation and stabilization required',
+      timeframe: 'Within 15 minutes'
+    });
+  }
+
+  // Specific symptom-based recommendations
+  if (symptoms.chestPain) {
+    recommendations.push({
+      priority: 'urgent',
+      category: 'Cardiac Assessment',
+      action: 'ECG, cardiac enzymes, chest X-ray',
+      timeframe: 'Within 30 minutes'
+    });
+  }
+
+  if (symptoms.breathlessness || symptoms.shortness) {
+    recommendations.push({
+      priority: 'urgent',
+      category: 'Respiratory Assessment',
+      action: 'Pulse oximetry, chest imaging, arterial blood gas if indicated',
+      timeframe: 'Within 1 hour'
+    });
+  }
+
+  if (symptoms.fever) {
+    recommendations.push({
+      priority: 'standard',
+      category: 'Infection Workup',
+      action: 'Blood cultures, complete blood count, urinalysis',
+      timeframe: 'Within 2 hours'
+    });
+  }
+
+  // General recommendations based on risk level
+  if (riskLevel === 'high') {
+    recommendations.push({
+      priority: 'urgent',
+      category: 'Monitoring',
+      action: 'Continuous vital sign monitoring and frequent reassessment',
+      timeframe: 'Ongoing'
+    });
+  } else if (riskLevel === 'medium') {
+    recommendations.push({
+      priority: 'standard',
+      category: 'Follow-up',
+      action: 'Regular monitoring and follow-up within 24-48 hours',
+      timeframe: 'Within 48 hours'
+    });
+  } else {
+    recommendations.push({
+      priority: 'routine',
+      category: 'Preventive Care',
+      action: 'Routine follow-up and preventive care measures',
+      timeframe: 'As scheduled'
+    });
+  }
+
+  return recommendations;
+};
+
+// Calculate clinical scores (e.g., NEWS, MEWS)
+export const calculateClinicalScores = (vitals) => {
+  if (!vitals) return { news: 0, mews: 0 };
+
+  let newsScore = 0;
+  let mewsScore = 0;
+
+  // NEWS (National Early Warning Score) calculation
+  if (vitals.respiratoryRate) {
+    const rr = parseFloat(vitals.respiratoryRate);
+    if (rr <= 8) newsScore += 3;
+    else if (rr <= 11) newsScore += 1;
+    else if (rr <= 20) newsScore += 0;
+    else if (rr <= 24) newsScore += 2;
+    else newsScore += 3;
+  }
+
+  if (vitals.oxygenSaturation) {
+    const spo2 = parseFloat(vitals.oxygenSaturation);
+    if (spo2 <= 91) newsScore += 3;
+    else if (spo2 <= 93) newsScore += 2;
+    else if (spo2 <= 95) newsScore += 1;
+    else newsScore += 0;
+  }
+
+  if (vitals.temperature) {
+    const temp = parseFloat(vitals.temperature);
+    const tempC = temp > 50 ? temp : (temp - 32) * 5/9; // Convert F to C if needed
+    if (tempC <= 35) newsScore += 3;
+    else if (tempC <= 36) newsScore += 1;
+    else if (tempC <= 38) newsScore += 0;
+    else if (tempC <= 39) newsScore += 1;
+    else newsScore += 2;
+  }
+
+  if (vitals.bloodPressure?.systolic) {
+    const sys = parseFloat(vitals.bloodPressure.systolic);
+    if (sys <= 90) newsScore += 3;
+    else if (sys <= 100) newsScore += 2;
+    else if (sys <= 110) newsScore += 1;
+    else if (sys <= 219) newsScore += 0;
+    else newsScore += 3;
+  }
+
+  if (vitals.heartRate) {
+    const hr = parseFloat(vitals.heartRate);
+    if (hr <= 40) newsScore += 3;
+    else if (hr <= 50) newsScore += 1;
+    else if (hr <= 90) newsScore += 0;
+    else if (hr <= 110) newsScore += 1;
+    else if (hr <= 130) newsScore += 2;
+    else newsScore += 3;
+  }
+
+  return {
+    news: newsScore,
+    mews: mewsScore,
+    interpretation: getScoreInterpretation(newsScore)
+  };
+};
+
+// Interpret clinical scores
+const getScoreInterpretation = (newsScore) => {
+  if (newsScore >= 7) {
+    return {
+      level: 'critical',
+      action: 'Immediate medical review required',
+      frequency: 'Continuous monitoring'
+    };
+  } else if (newsScore >= 5) {
+    return {
+      level: 'high',
+      action: 'Urgent medical review within 1 hour',
+      frequency: 'Monitor every 30 minutes'
+    };
+  } else if (newsScore >= 3) {
+    return {
+      level: 'medium',
+      action: 'Medical review within 4-6 hours',
+      frequency: 'Monitor every 1-2 hours'
+    };
+  } else {
+    return {
+      level: 'low',
+      action: 'Routine monitoring',
+      frequency: 'Monitor every 4-6 hours'
+    };
+  }
+};
+
+// Validate patient data completeness
+export const validatePatientData = (patientData) => {
+  const validation = {
+    isValid: true,
+    errors: [],
+    warnings: [],
+    completeness: 0
+  };
+
+  const requiredFields = ['firstName', 'lastName', 'dateOfBirth', 'gender'];
+  const optionalFields = ['clinicalNotes', 'vitals', 'files', 'medicalHistory'];
+  
+  let completedFields = 0;
+  const totalFields = requiredFields.length + optionalFields.length;
+
+  // Check required fields
+  requiredFields.forEach(field => {
+    if (!patientData[field] || patientData[field].trim() === '') {
+      validation.errors.push(`${field} is required`);
+      validation.isValid = false;
+    } else {
+      completedFields++;
+    }
+  });
+
+  // Check optional fields
+  optionalFields.forEach(field => {
+    if (patientData[field] && 
+        ((typeof patientData[field] === 'string' && patientData[field].trim() !== '') ||
+         (Array.isArray(patientData[field]) && patientData[field].length > 0) ||
+         (typeof patientData[field] === 'object' && Object.keys(patientData[field]).length > 0))) {
+      completedFields++;
+    }
+  });
+
+  // Check vital signs completeness
+  if (patientData.vitals) {
+    const vitalFields = ['temperature', 'heartRate', 'bloodPressure', 'respiratoryRate', 'oxygenSaturation'];
+    const completedVitals = vitalFields.filter(field => 
+      patientData.vitals[field] && patientData.vitals[field] !== ''
+    ).length;
+    
+    if (completedVitals < 3) {
+      validation.warnings.push('Incomplete vital signs may affect analysis accuracy');
+    }
+  } else {
+    validation.warnings.push('No vital signs provided - analysis will be limited');
+  }
+
+  validation.completeness = Math.round((completedFields / totalFields) * 100);
+
+  return validation;
+};
