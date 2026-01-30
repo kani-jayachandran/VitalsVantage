@@ -151,7 +151,7 @@ const FileUploadZone = ({ files, setFiles }) => {
             {files.map((file) => (
               <div
                 key={file.id}
-                className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
+                className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border-l-4 border-green-400"
               >
                 <div className="flex items-center flex-1 min-w-0">
                   {getFileIcon(file.type)}
@@ -163,6 +163,8 @@ const FileUploadZone = ({ files, setFiles }) => {
                       <span>{formatFileSize(file.size)}</span>
                       <span>•</span>
                       <span>{getFileTypeLabel(file.type)}</span>
+                      <span>•</span>
+                      <span className="text-green-600 font-medium">Ready for AI Analysis</span>
                     </div>
                   </div>
                 </div>
@@ -177,14 +179,27 @@ const FileUploadZone = ({ files, setFiles }) => {
                   </div>
                 )}
                 
-                <button
-                  onClick={() => removeFile(file.id)}
-                  className="ml-3 p-1 text-gray-400 hover:text-red-500 transition-colors"
-                >
-                  <X className="h-4 w-4" />
-                </button>
+                <div className="ml-3 flex items-center space-x-2">
+                  <CheckCircle className="h-5 w-5 text-green-500" />
+                  <button
+                    onClick={() => removeFile(file.id)}
+                    className="p-1 text-gray-400 hover:text-red-500 transition-colors"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
               </div>
             ))}
+          </div>
+          
+          {/* Upload Success Message */}
+          <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg">
+            <div className="flex items-center">
+              <CheckCircle className="h-5 w-5 text-green-600 mr-2" />
+              <span className="text-green-800 font-medium">
+                All files ready for AI analysis - no server upload required!
+              </span>
+            </div>
           </div>
         </div>
       )}

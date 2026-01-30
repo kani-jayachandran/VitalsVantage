@@ -15,6 +15,7 @@ import {
   Download
 } from 'lucide-react'
 import { sampleAnalyses, samplePatients } from '../services/fakeData'
+import { getAnalysisById } from '../services/simulatedUpload'
 import toast from 'react-hot-toast'
 
 const AnalysisPage = () => {
@@ -25,21 +26,168 @@ const AnalysisPage = () => {
   useEffect(() => {
     const fetchAnalysis = async () => {
       try {
-        const response = await fetch(`/api/analysis/${id}`)
-        if (response.ok) {
-          const data = await response.json()
-          setAnalysis(data.analysis)
+        // First try to get from simulated upload service
+        let analysisData = getAnalysisById(id)
+        
+        if (analysisData) {
+          // Convert simulated analysis to expected format
+          const convertedAnalysis = convertSimulatedAnalysis(analysisData)
+          setAnalysis(convertedAnalysis)
         } else {
-          // Fallback to mock data if API fails
+          // Fallback to mock data
           createMockAnalysis()
         }
       } catch (error) {
         console.error('Error fetching analysis:', error)
-        // Fallback to mock data on error
         createMockAnalysis()
       } finally {
         setLoading(false)
       }
+    }
+
+    // Convert simulated analysis format to expected format
+    const convertSimulatedAnalysis = (simData) => {
+      return {
+        _id: simData.id,
+        analysisId: simData.id,
+        status: 'completed',
+        patientId: {
+          _id: simData.patientId,
+          patientId: simData.patientId,
+          firstName: simData.patientData?.firstName || simData.patientName?.split(' ')[0] || 'Unknown',
+          lastName: simData.patientData?.lastName || simData.patientName?.split(' ')[1] || 'Patient',
+          dateOfBirth: simData.patientData?.dateOfBirth || '1980-01-01',
+          gender: simData.patientData?.gender || 'unknown',
+          uploadedBy: {
+            firstName: 'VitalsVantage',
+            lastName: 'System',
+            email: 'system@vitalsvantage.com'
+          }
+        },
+        results: {
+          imageAnalysis: {
+            findings: simData.findings || [],
+            abnormalities: simData.riskLevel === 'Critical' ? ['Critical findings detected'] : 
+                          simData.riskLevel === 'High' ? ['Significant abnormalities noted'] : [],
+            confidence: simData.aiConfidence / 100 || 0.85,
+            riskScore: simData.riskScore / 100 || 0.45,
+            recommendations: simData.recommendations || []
+          },
+          labAnalysis: {
+            abnormalValues: generateLabValues(simData),
+            criticalFlags: simData.alerts?.filter(a => a.type === 'critical').map(a => a.message) || [],
+            summary: generateLabSummary(simData)
+          },
+          clinicalAnalysis: {
+            keyFindings: simData.findings || [],
+            symptoms: extractSymptoms(simData),
+            possibleDiagnoses: [{
+              diagnosis: generateDiagnosis(simData),
+              confidence: simData.aiConfidence / 100 || 0.75,
+              reasoning: `Clinical presentation consistent with analysis findings`
+            }],
+            riskFactors: generateRiskFactors(simData)
+          },
+          overallAssessment: {
+            riskLevel: simData.riskLevel?.toLowerCase() || 'medium',
+            confidence: simData.aiConfidence / 100 || 0.80,
+            urgency: simData.riskLevel === 'Critical' ? 'immediate' : 
+                    simData.riskLevel === 'High' ? 'urgent' : 'routine',
+            recommendations: simData.recommendations || [],
+            followUpRequired: true,
+            explanation: `AI analysis indicates ${simData.riskLevel?.toLowerCase() || 'moderate'} risk level based on patient data and clinical findings.`
+          }
+        },
+        aiAgent: {
+          taskPlanner: {
+            tasks: [
+              { task: 'Data validation', status: 'completed', confidence: 0.95 },
+              { task: 'Risk assessment', status: 'completed', confidence: simData.aiConfidence / 100 || 0.85 },
+              { task: 'Recommendation generation', status: 'completed', confidence: 0.90 }
+            ]
+          }
+        },
+        createdAt: simData.timestamp || new Date().toISOString(),
+        updatedAt: simData.timestamp || new Date().toISOString()
+      }
+    }
+
+    // Helper functions for data conversion
+    const generateLabValues = (simData) => {
+      const values = []
+      if (simData.patientData?.vitals?.heartRate) {
+        const hr = parseInt(simData.patientData.vitals.heartRate)
+        if (hr > 100 || hr < 60) {
+          values.push({
+            parameter: 'Heart Rate',
+            value: `${hr} bpm`,
+            normalRange: '60-100 bpm',
+            severity: hr > 120 || hr < 50 ? 'severe' : 'moderate'
+          })
+        }
+      }
+      if (simData.patientData?.vitals?.temperature) {
+        const temp = parseFloat(simData.patientData.vitals.temperature)
+        if (temp > 99.5) {
+          values.push({
+            parameter: 'Temperature',
+            value: `${temp}°F`,
+            normalRange: '97.0-99.5°F',
+            severity: temp > 101 ? 'severe' : 'moderate'
+          })
+        }
+      }
+      return values
+    }
+
+    const generateLabSummary = (simData) => {
+      if (simData.riskLevel === 'Critical') {
+        return 'Critical abnormalities detected requiring immediate intervention.'
+      } else if (simData.riskLevel === 'High') {
+        return 'Significant abnormalities noted requiring prompt medical attention.'
+      } else {
+        return 'Vital signs and parameters within acceptable ranges.'
+      }
+    }
+
+    const extractSymptoms = (simData) => {
+      const symptoms = []
+      if (simData.patientData?.clinicalNotes) {
+        const notes = simData.patientData.clinicalNotes.toLowerCase()
+        if (notes.includes('chest pain')) symptoms.push('Chest pain')
+        if (notes.includes('shortness of breath') || notes.includes('dyspnea')) symptoms.push('Shortness of breath')
+        if (notes.includes('dizziness')) symptoms.push('Dizziness')
+        if (notes.includes('fatigue')) symptoms.push('Fatigue')
+        if (notes.includes('nausea')) symptoms.push('Nausea')
+        if (notes.includes('fever')) symptoms.push('Fever')
+      }
+      return symptoms.length > 0 ? symptoms : ['General symptoms as documented']
+    }
+
+    const generateDiagnosis = (simData) => {
+      if (simData.riskLevel === 'Critical') {
+        return 'Critical condition requiring immediate intervention'
+      } else if (simData.riskLevel === 'High') {
+        return 'High-risk condition requiring prompt medical attention'
+      } else if (simData.riskLevel === 'Medium') {
+        return 'Moderate risk condition with monitoring required'
+      } else {
+        return 'Low-risk condition with routine follow-up'
+      }
+    }
+
+    const generateRiskFactors = (simData) => {
+      const factors = []
+      if (simData.patientData?.age && simData.patientData.age > 65) {
+        factors.push('Advanced age')
+      }
+      if (simData.patientData?.vitals?.bloodPressure?.systolic > 140) {
+        factors.push('Hypertension')
+      }
+      if (simData.patientData?.clinicalNotes?.toLowerCase().includes('diabetes')) {
+        factors.push('Diabetes mellitus')
+      }
+      return factors.length > 0 ? factors : ['Standard risk factors for age group']
     }
 
     const createMockAnalysis = () => {
